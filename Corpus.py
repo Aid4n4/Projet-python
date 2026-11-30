@@ -1,6 +1,7 @@
 import pandas as pd               # pour sauvegarder/charger le corpus sous forme de tableau (CSV)
 from Document import Document, HackerNewsDocument, ArxivDocument     # pour recréer des objets Document lors du chargement
 from Author import Author         # pour recréer des objets Author lors du chargement
+import re
 
 # PARTIE 3
 # Classe qui représente l'ensemble des documents et des auteurs
@@ -20,6 +21,7 @@ class Corpus:
             self.ndoc = len(self.id2doc)
             self.naut = len(self.authors)
             self._initialise = True
+            self.texte_concatene = None
 
     # Question 3.2
     # Affiche les ndoc premiers documents triés par date croissante
@@ -116,3 +118,64 @@ class Corpus:
         # Les compteurs doivent être recalculés, sinon ils garderaient les anciennes valeurs
         self.ndoc = len(self.id2doc)
         self.naut = len(self.authors)
+        self.texte_concatene = None
+
+    # TD6
+    # PARTIE 1
+    # Question 1.1
+    def concatener_texte(self):
+        if self.texte_concatene is None:
+            self.texte_concatene = " ".join(doc.texte for doc in self.id2doc.values())
+
+    def search(self, mot_clef, nb_mots=5):
+        if not mot_clef.strip():
+            raise ValueError("Le mot-clé ne doit pas être vide.")
+        if nb_mots < 0:
+            raise ValueError("Le nombre de mots doit être positif ou nul.")
+        
+        self.concatener_texte()
+        mot_clef = re.escape(mot_clef)
+        passages = []
+        correspondances = re.finditer(rf"(?<!\w){mot_clef}(?!\w)", self.texte_concatene, re.IGNORECASE)
+        for match in correspondances:
+            texte_gauche = self.texte_concatene[:match.start()]
+            mots_gauche = re.findall(r"\w+", texte_gauche)
+            mots_gauche = mots_gauche[-nb_mots:] if nb_mots > 0 else []
+            contexte_gauche = " ".join(mots_gauche)
+            motif = match.group()
+            texte_droit = self.texte_concatene[match.end():]
+            mots_droit = re.findall(r"\w+", texte_droit)
+            mots_droit = mots_droit[:nb_mots]
+            contexte_droit = " ".join(mots_droit)
+            passage = f"{contexte_gauche} {motif} {contexte_droit}"
+            passages.append(passage.strip())
+        return passages
+
+    # Question 1.2
+    def concorde(self, mot_clef, nb_mots):
+        if not mot_clef.strip():
+            raise ValueError("L'expression ne doit pas être vide.")
+        if nb_mots < 0:
+            raise ValueError("Le nombre de mots doit être positif ou nul.")
+
+        self.concatener_texte()
+        gauche, motif, droite = [], [], []
+        correspondances = re.finditer(rf"\b(?:{mot_clef})\b", self.texte_concatene, re.IGNORECASE)
+
+        for match in correspondances:
+            texte_gauche = self.texte_concatene[:match.start()]
+            mots_gauche = re.findall(r"\w+", texte_gauche)
+            mots_gauche = mots_gauche[-nb_mots:] if nb_mots > 0 else []
+            contexte_gauche = " ".join(mots_gauche)
+            gauche.append(contexte_gauche)
+
+            motif.append(match.group())
+
+            texte_droit = self.texte_concatene[match.end():]
+            mots_droit = re.findall(r"\w+", texte_droit)
+            mots_droit = mots_droit[:nb_mots]
+            contexte_droit = " ".join(mots_droit)
+            droite.append(contexte_droit)
+
+        df = pd.DataFrame({"contexte gauche": gauche, "motif trouvé": motif, "contexte droit": droite})
+        return df
