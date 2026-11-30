@@ -283,3 +283,33 @@ print(corpus_test)
 
 #print("Search :", len(corpus_test.search("cats", 3)))
 #print("Concorde :", len(corpus_test.concorde("cats", 3)))
+
+# PARTIE 2
+#corpus_test.stats(5)
+
+# Question 2.1
+#texte_test = 'Discover <a href="https://example.com" rel="nofollow">cats</a> and <i>dogs</i>.'
+
+#print("Texte original :", texte_test)
+#print("Texte nettoyé :", corpus_test.supprimer_balises(texte_test))
+
+# Question 2.2
+#texte_nettoyer = "<p>I have 3 CATS!</p>\nThey are adorable."
+
+#print("Texte original :", texte_nettoyer)
+#print("Texte nettoyé :", corpus_test.nettoyer_texte(texte_nettoyer))
+
+# Question 2.3
+#vocabulaire = corpus_test.construire_vocabulaire()
+
+#print("Nombre de mots différents :", len(vocabulaire))
+#print("Extrait du vocabulaire :", list(vocabulaire.items())[:10])
+#print("Présence du mot cats :", "cats" in vocabulaire)
+
+# Question 2.4 et 2.5
+#freq = corpus_test.calculer_frequences()
+
+#print(freq.head(10))
+#print("Nombre de mots différents :", len(freq))
+#print("Nombre total de mots :", freq["Fréquence Mot"].sum())
+#print(freq[freq["Mot"] == "cats"])

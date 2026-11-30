@@ -179,3 +179,49 @@ class Corpus:
 
         df = pd.DataFrame({"contexte gauche": gauche, "motif trouvé": motif, "contexte droit": droite})
         return df
+
+    # PARTIE 2
+    def stats(self, n):
+        df = self.calculer_frequences()
+        print(f'Nombre de mots différents : {len(df)}')
+        df = df.sort_values(by='Fréquence Mot', ascending=False)
+        print(df.head(n))
+
+    # Question 2.1
+    def supprimer_balises(self, texte):
+        return re.sub(r"<[^>]*>", " ", texte)
+
+    # Question 2.2
+    def nettoyer_texte(self, texte):
+        texte = self.supprimer_balises(texte).lower()
+        texte = texte.replace("\n", " ")
+        texte = re.sub(r"[^\w\s]|\d", " ", texte)
+        texte = re.sub(r"\s+", " ", texte)
+        return texte.strip()
+
+    # Question 2.3
+    def construire_vocabulaire(self):
+        ensemble = set()
+        for doc in self.id2doc.values():
+            texte = self.nettoyer_texte(doc.texte).split()
+            ensemble.update(texte)
+        vocabulaire = {mot: 0 for mot in ensemble}
+        return vocabulaire
+
+    # Question 2.4 et 2.5
+    def calculer_frequences(self):
+        frequence = {}
+        for doc in self.id2doc.values():
+            texte = self.nettoyer_texte(doc.texte).split()
+            mots_uniques = set(texte)
+            for mot in texte:
+                if mot in frequence:
+                    frequence[mot][0] += 1 
+                else:
+                    frequence[mot] = [1, 0]
+            for mot in mots_uniques:
+                frequence[mot][1] += 1
+        df = pd.DataFrame({"Mot":frequence.keys(), "Fréquence Mot":[valeur[0] for valeur in frequence.values()], "Fréquence Document":[valeur[1] for valeur in frequence.values()]})
+        return df
+            
+            
