@@ -8,6 +8,7 @@ from Document import Document, HackerNewsDocument, ArxivDocument    # classe mai
 from Author import Author        # classe maison représentant un auteur
 from Corpus import Corpus        # classe maison représentant l'ensemble du corpus
 from DocumentFactory import DocumentFactory
+from SearchEngine import SearchEngine
 
 # Dictionnaire qui associe un identifiant (entier) à chaque objet Document
 id2doc = {}
@@ -313,3 +314,31 @@ print(corpus_test)
 #print("Nombre de mots différents :", len(freq))
 #print("Nombre total de mots :", freq["Fréquence Mot"].sum())
 #print(freq[freq["Mot"] == "cats"])
+
+# TD7
+# PARTIE 1
+# Question 1.1
+moteur = SearchEngine(corpus_test)
+vocab = moteur.vocab
+
+print("Nombre de mots différents :", len(vocab))
+print("Premiers mots :", list(vocab.items())[:5])
+print("Derniers mots :", list(vocab.items())[-5:])
+print("Informations sur cats :", vocab["cats"])
+
+# Question 1.2
+#print("Dimensions de la matrice :", moteur.mat_TF.shape)
+#print("Nombre total de mots :", moteur.mat_TF.sum())
+#print("Nombre de cellules non nulles :", moteur.mat_TF.nnz)
+
+#id_cats = moteur.vocab["cats"]["id"]
+
+#print("Nombre d'occurrences de cats :", moteur.mat_TF[:, id_cats].sum())
+#print("Nombre de documents contenant cats :", moteur.mat_TF[:, id_cats].count_nonzero())
+
+# Question 1.3
+#print("cats :", moteur.vocab["cats"])
+#print("cat :", moteur.vocab["cat"])
+#print("the :", moteur.vocab["the"])
+
+#print("Nombre total de mots :", sum(info["fm"] for info in moteur.vocab.values()))
