@@ -342,3 +342,9 @@ print("Informations sur cats :", vocab["cats"])
 #print("the :", moteur.vocab["the"])
 
 #print("Nombre total de mots :", sum(info["fm"] for info in moteur.vocab.values()))
+print(moteur.mat_TFxIDF.shape) #identique à moteur.mat_TF.shape
+print(moteur.mat_TFxIDF.max()) #un nombre positif
+
+print(moteur.search("cats", 3))
+print(moteur.search("cute kittens", 5))
+print(moteur.search("azertyuiop", 3))    # mot inconnu
