@@ -8,6 +8,7 @@ class SearchEngine:
         self.vocab = self.construire_vocab()
         self.mat_TF = self.construire_mat_TF()
         self.calculer_frequences()
+        self.mat_TFxIDF = self.construire_mat_TFxIDF()
 
     # TD7
     # PARTIE 1
@@ -47,24 +48,13 @@ class SearchEngine:
 
     # Question 1.4
     def construire_mat_TFxIDF(self):
-        N = len(self.corpus.id2doc) #nombre de documents
+        N = self.corpus.ndoc # nombre de documents
+        idf = []
+        for mot in self.vocab:
+            idf.append(math.log(N/self.vocab[mot]["fd"]))
+        mat_TFxIDF = self.mat_TF.multiply(idf)
+        return csr_matrix(mat_TFxIDF)
 
-        #fd de chaque mot, rangé par id de colonne
-        fd_par_id = {}
-        for mot, infos in self.vocab.items():
-            fd_par_id[infos["id"]] = infos["fd"]
-
-        coo = self.mat_TF.tocoo()
-        lignes, colonnes, valeurs = [], [], []
-        for i, j, tf in zip(coo.row, coo.col, coo.data):
-            idf = math.log(N / fd_par_id[j]) #IDF du mot de la colonne j
-            lignes.append(i)
-            colonnes.append(j)
-            valeurs.append(tf * idf) 
-
-        return csr_matrix((valeurs, (lignes, colonnes)), shape=self.mat_TF.shape)
-
-    
     # Partie 2
     # Question 2.1
     def vecteur_requete(self, mots_clefs):
@@ -103,6 +93,3 @@ class SearchEngine:
             doc = documents[i]
             lignes.append({"score": score, "titre": doc.titre, "auteur": doc.auteur, "date": doc.date, "url": doc.url})
         return pd.DataFrame(lignes)
-
-
-        
