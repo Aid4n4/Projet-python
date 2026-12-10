@@ -354,7 +354,16 @@ id_cats = moteur.vocab["cats"]["id"]
 #print(moteur.mat_TFxIDF[:, id_cats].toarray().flatten())
 
 # PARTIE 2
-#print(moteur.search("cats", 3))
-#print(moteur.search("cats cat", 5))
-#print(moteur.search("azertyuiop", 3))
-#print(moteur.search("", 3))
+mots_clefs = input("Entrez les mots-clés de votre recherche : ")
+
+try:
+    n = int(input("Entrez le nombre de documents souhaité : "))
+    resultats = moteur.search(mots_clefs, n)
+
+    if resultats.empty:
+        print("Aucun document trouvé.")
+    else:
+        print(resultats)
+
+except ValueError as e:
+    print(e)
