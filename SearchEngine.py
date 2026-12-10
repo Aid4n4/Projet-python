@@ -55,41 +55,32 @@ class SearchEngine:
         mat_TFxIDF = self.mat_TF.multiply(idf)
         return csr_matrix(mat_TFxIDF)
 
-    # Partie 2
-    # Question 2.1
-    def vecteur_requete(self, mots_clefs):
-        mots = self.corpus.nettoyer_texte(mots_clefs).split()
-        requete = {}            #id du mot -> nombre d'occurrences dans la requête
-        for mot in mots:
-            if mot in self.vocab:       #on ignore les mots inconnus
-                j = self.vocab[mot]["id"]
-                requete[j] = requete.get(j, 0) + 1
-        return requete
+    # PARTIE 2
+    def vecteur(self, mots_clefs):
+        mots_clefs = self.corpus.nettoyer_texte(mots_clefs).split()
+        vecteur = [0] * len(self.vocab)
+        for mot in mots_clefs:
+            if mot in self.vocab:
+                id_mot = self.vocab[mot]["id"]
+                vecteur[id_mot] += 1
+        return vecteur
 
-    #Question 2.2
     def search(self, mots_clefs, n):
-        requete = self.vecteur_requete(mots_clefs)
-        norme_requete = math.sqrt(sum(v * v for v in requete.values()))
-
-        produits = {} #numéro de document -> produit scalaire avec la requête
-        normes2 = {} #numéro de document -> somme du carré et de ses valeurs
-        coo = self.mat_TFxIDF.tocoo()
-        for i, j, v in zip(coo.row, coo.col, coo.data):
-            normes2[i] = normes2.get(i, 0) + v * v
-            if j in requete:
-                produits[i] = produits.get(i, 0) + v * requete[j]
-
+        if n <= 0:
+            raise ValueError("Le nombre de documents doit être strictement positif.")
+        requete = self.vecteur(mots_clefs)
+        norme_requete = math.sqrt(sum(v * v for v in requete))
+        produit_scalaire = self.mat_TFxIDF.dot(requete)
         scores = {}
-        for i, produit in produits.items():
-            if normes2[i] > 0:
-                scores[i] = produit / (math.sqrt(normes2[i]) * norme_requete)
-
-        #Tri décroissant sur le score, on garde les n meilleurs
+        for i in range(self.corpus.ndoc):
+            ligne = self.mat_TFxIDF[i, :]
+            norme_doc = math.sqrt(ligne.multiply(ligne).sum())
+            if norme_requete > 0 and norme_doc > 0 and produit_scalaire[i] > 0:
+                scores[i] = produit_scalaire[i] / (norme_doc * norme_requete)
         meilleurs = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:n]
-
-        documents = list(self.corpus.id2doc.values()) #même ordre que les lignes de la matrice
+        documents = list(self.corpus.id2doc.values())
         lignes = []
-        for i, score in meilleurs:
-            doc = documents[i]
-            lignes.append({"score": score, "titre": doc.titre, "auteur": doc.auteur, "date": doc.date, "url": doc.url})
-        return pd.DataFrame(lignes)
+        for id, score in meilleurs:
+            doc = documents[id]
+            lignes.append({"Score": score, "Titre": doc.titre, "Auteur": doc.auteur, "Date": doc.date, "URL": doc.url})
+        return pd.DataFrame(lignes, columns=["Score", "Titre", "Auteur", "Date", "URL"])

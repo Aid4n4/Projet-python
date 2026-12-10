@@ -344,18 +344,17 @@ id_cats = moteur.vocab["cats"]["id"]
 #print("Nombre total de mots :", sum(info["fm"] for info in moteur.vocab.values()))
 
 # Question 1.4
-print(moteur.mat_TF.shape)
-print(moteur.mat_TFxIDF.shape)
+#print(moteur.mat_TF.shape)
+#print(moteur.mat_TFxIDF.shape)
 
-print("TF :")
-print(moteur.mat_TF[:, id_cats].toarray().flatten())
+#print("TF :")
+#print(moteur.mat_TF[:, id_cats].toarray().flatten())
 
-print("TF-IDF :")
-print(moteur.mat_TFxIDF[:, id_cats].toarray().flatten())
+#print("TF-IDF :")
+#print(moteur.mat_TFxIDF[:, id_cats].toarray().flatten())
 
-'''print(moteur.mat_TFxIDF.shape) #identique à moteur.mat_TF.shape
-print(moteur.mat_TFxIDF.max()) #un nombre positif
-
-print(moteur.search("cats", 3))
-print(moteur.search("cute kittens", 5))
-print(moteur.search("azertyuiop", 3))    # mot inconnu'''
+# PARTIE 2
+#print(moteur.search("cats", 3))
+#print(moteur.search("cats cat", 5))
+#print(moteur.search("azertyuiop", 3))
+#print(moteur.search("", 3))
