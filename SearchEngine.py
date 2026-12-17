@@ -1,6 +1,7 @@
 from scipy.sparse import csr_matrix
 import math 
 import pandas as pd
+from tqdm import tqdm
 
 class SearchEngine:
     def __init__(self, corpus):
@@ -24,7 +25,7 @@ class SearchEngine:
     # Question 1.2
     def construire_mat_TF(self):
         lignes, colonnes, valeurs = [], [], []
-        for i, doc in enumerate(self.corpus.id2doc.values()):
+        for i, doc in enumerate(tqdm(self.corpus.id2doc.values(), desc="Construction de la matrice TF")):
             texte = self.corpus.nettoyer_texte(doc.texte).split()
             frequence = {}
             for mot in texte:
@@ -82,5 +83,5 @@ class SearchEngine:
         lignes = []
         for id, score in meilleurs:
             doc = documents[id]
-            lignes.append({"Score": score, "Titre": doc.titre, "Auteur": doc.auteur, "Date": doc.date, "URL": doc.url})
-        return pd.DataFrame(lignes, columns=["Score", "Titre", "Auteur", "Date", "URL"])
+            lignes.append({"Score": score, "Titre": doc.titre, "Auteur": doc.auteur, "Date": doc.date, "URL": doc.url, "Texte": doc.texte})
+        return pd.DataFrame(lignes, columns=["Score", "Titre", "Auteur", "Date", "URL", "Texte"])
