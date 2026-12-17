@@ -132,23 +132,34 @@ class Corpus:
             raise ValueError("Le mot-clé ne doit pas être vide.")
         if nb_mots < 0:
             raise ValueError("Le nombre de mots doit être positif ou nul.")
-        
+
         self.concatener_texte()
         mot_clef = re.escape(mot_clef)
         passages = []
+
+        mots = list(re.finditer(r"\w+", self.texte_concatene))
         correspondances = re.finditer(rf"(?<!\w){mot_clef}(?!\w)", self.texte_concatene, re.IGNORECASE)
+
+        gauche = 0
+        droite = 0
+
         for match in correspondances:
-            texte_gauche = self.texte_concatene[:match.start()]
-            mots_gauche = re.findall(r"\w+", texte_gauche)
-            mots_gauche = mots_gauche[-nb_mots:] if nb_mots > 0 else []
-            contexte_gauche = " ".join(mots_gauche)
+            while gauche < len(mots) and mots[gauche].end() <= match.start():
+                gauche += 1
+
+            while droite < len(mots) and mots[droite].start() < match.end():
+                droite += 1
+
+            mots_gauche = mots[max(0, gauche - nb_mots):gauche]
+            mots_droit = mots[droite:droite + nb_mots]
+
+            contexte_gauche = " ".join(mot.group() for mot in mots_gauche)
+            contexte_droit = " ".join(mot.group() for mot in mots_droit)
+
             motif = match.group()
-            texte_droit = self.texte_concatene[match.end():]
-            mots_droit = re.findall(r"\w+", texte_droit)
-            mots_droit = mots_droit[:nb_mots]
-            contexte_droit = " ".join(mots_droit)
             passage = f"{contexte_gauche} {motif} {contexte_droit}"
             passages.append(passage.strip())
+
         return passages
 
     # Question 1.2
@@ -159,26 +170,33 @@ class Corpus:
             raise ValueError("Le nombre de mots doit être positif ou nul.")
 
         self.concatener_texte()
+
         gauche, motif, droite = [], [], []
+
+        mots = list(re.finditer(r"\w+", self.texte_concatene))
         correspondances = re.finditer(rf"\b(?:{mot_clef})\b", self.texte_concatene, re.IGNORECASE)
 
+        i_gauche = 0
+        i_droite = 0
+
         for match in correspondances:
-            texte_gauche = self.texte_concatene[:match.start()]
-            mots_gauche = re.findall(r"\w+", texte_gauche)
-            mots_gauche = mots_gauche[-nb_mots:] if nb_mots > 0 else []
-            contexte_gauche = " ".join(mots_gauche)
+            while i_gauche < len(mots) and mots[i_gauche].end() <= match.start():
+                i_gauche += 1
+
+            while i_droite < len(mots) and mots[i_droite].start() < match.end():
+                i_droite += 1
+
+            mots_gauche = mots[max(0, i_gauche - nb_mots):i_gauche]
+            mots_droit = mots[i_droite:i_droite + nb_mots]
+
+            contexte_gauche = " ".join(mot.group() for mot in mots_gauche)
+            contexte_droit = " ".join(mot.group() for mot in mots_droit)
+
             gauche.append(contexte_gauche)
-
             motif.append(match.group())
-
-            texte_droit = self.texte_concatene[match.end():]
-            mots_droit = re.findall(r"\w+", texte_droit)
-            mots_droit = mots_droit[:nb_mots]
-            contexte_droit = " ".join(mots_droit)
             droite.append(contexte_droit)
 
-        df = pd.DataFrame({"contexte gauche": gauche, "motif trouvé": motif, "contexte droit": droite})
-        return df
+        return pd.DataFrame({"contexte gauche": gauche, "motif trouvé": motif, "contexte droit": droite})
 
     # PARTIE 2
     def stats(self, n):
