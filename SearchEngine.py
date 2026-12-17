@@ -1,6 +1,7 @@
 from scipy.sparse import csr_matrix
 import math 
 import pandas as pd
+from tqdm import tqdm
 
 class SearchEngine:
     def __init__(self, corpus):
@@ -9,6 +10,7 @@ class SearchEngine:
         self.mat_TF = self.construire_mat_TF()
         self.calculer_frequences()
         self.mat_TFxIDF = self.construire_mat_TFxIDF()
+        self.normes_docs = self.calculer_normes()
 
     # TD7
     # PARTIE 1
@@ -24,7 +26,7 @@ class SearchEngine:
     # Question 1.2
     def construire_mat_TF(self):
         lignes, colonnes, valeurs = [], [], []
-        for i, doc in enumerate(self.corpus.id2doc.values()):
+        for i, doc in enumerate(tqdm(self.corpus.id2doc.values(), desc="Construction de la matrice TF")):
             texte = self.corpus.nettoyer_texte(doc.texte).split()
             frequence = {}
             for mot in texte:
@@ -41,10 +43,13 @@ class SearchEngine:
 
     # Question 1.3
     def calculer_frequences(self):
+        fm = self.mat_TF.sum(axis=0).A1
+        fd = self.mat_TF.getnnz(axis=0)
+
         for mot in self.vocab:
             id_mot = self.vocab[mot]["id"]
-            self.vocab[mot]["fm"] = int(self.mat_TF[:, id_mot].sum())
-            self.vocab[mot]["fd"] = self.mat_TF[:, id_mot].nnz
+            self.vocab[mot]["fm"] = int(fm[id_mot])
+            self.vocab[mot]["fd"] = int(fd[id_mot])
 
     # Question 1.4
     def construire_mat_TFxIDF(self):
@@ -65,22 +70,39 @@ class SearchEngine:
                 vecteur[id_mot] += 1
         return vecteur
 
+    def calculer_normes(self):
+        sommes = self.mat_TFxIDF.multiply(self.mat_TFxIDF).sum(axis=1).A1
+        normes = [math.sqrt(somme) for somme in sommes]
+        return normes
+
     def search(self, mots_clefs, n):
         if n <= 0:
             raise ValueError("Le nombre de documents doit être strictement positif.")
+
+        colonnes = ["Score", "Titre", "Auteur", "Date", "URL", "Texte"]
+
         requete = self.vecteur(mots_clefs)
         norme_requete = math.sqrt(sum(v * v for v in requete))
+
+        if norme_requete == 0:
+            return pd.DataFrame(columns=colonnes)
+
         produit_scalaire = self.mat_TFxIDF.dot(requete)
         scores = {}
+
         for i in range(self.corpus.ndoc):
-            ligne = self.mat_TFxIDF[i, :]
-            norme_doc = math.sqrt(ligne.multiply(ligne).sum())
-            if norme_requete > 0 and norme_doc > 0 and produit_scalaire[i] > 0:
+            norme_doc = self.normes_docs[i]
+
+            if norme_doc > 0 and produit_scalaire[i] > 0:
                 scores[i] = produit_scalaire[i] / (norme_doc * norme_requete)
+
         meilleurs = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:n]
+
         documents = list(self.corpus.id2doc.values())
         lignes = []
+
         for id, score in meilleurs:
             doc = documents[id]
-            lignes.append({"Score": score, "Titre": doc.titre, "Auteur": doc.auteur, "Date": doc.date, "URL": doc.url})
-        return pd.DataFrame(lignes, columns=["Score", "Titre", "Auteur", "Date", "URL"])
+            lignes.append({"Score": score, "Titre": doc.titre, "Auteur": doc.auteur, "Date": doc.date, "URL": doc.url, "Texte": doc.texte})
+
+        return pd.DataFrame(lignes, columns=colonnes)
