@@ -75,9 +75,12 @@ class SearchEngine:
         normes = [math.sqrt(somme) for somme in sommes]
         return normes
 
-    def search(self, mots_clefs, n):
+    def search(self, mots_clefs, n, auteur=None, date_debut=None, date_fin=None):
         if n <= 0:
             raise ValueError("Le nombre de documents doit être strictement positif.")
+
+        if date_debut is not None and date_fin is not None and date_debut > date_fin:
+            raise ValueError("La date de début doit être inférieure ou égale à la date de fin.")
 
         colonnes = ["Score", "Titre", "Auteur", "Date", "URL", "Texte"]
 
@@ -88,17 +91,42 @@ class SearchEngine:
             return pd.DataFrame(columns=colonnes)
 
         produit_scalaire = self.mat_TFxIDF.dot(requete)
+
+        documents = list(self.corpus.id2doc.values())
         scores = {}
 
         for i in range(self.corpus.ndoc):
+            doc = documents[i]
             norme_doc = self.normes_docs[i]
 
-            if norme_doc > 0 and produit_scalaire[i] > 0:
-                scores[i] = produit_scalaire[i] / (norme_doc * norme_requete)
+            # Ignorer les documents non pertinents
+            if norme_doc <= 0 or produit_scalaire[i] <= 0:
+                continue
+
+            # Filtre par auteur
+            if auteur is not None and doc.auteur != auteur:
+                continue
+
+            # Filtres par date
+            if date_debut is not None or date_fin is not None:
+                date_doc = pd.to_datetime(doc.date, errors="coerce")
+
+                if pd.isna(date_doc):
+                    continue
+
+                date_doc = date_doc.date()
+
+                if date_debut is not None and date_doc < date_debut:
+                    continue
+
+                if date_fin is not None and date_doc > date_fin:
+                    continue
+
+            # Calcul du score
+            scores[i] = produit_scalaire[i] / (norme_doc * norme_requete)
 
         meilleurs = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:n]
 
-        documents = list(self.corpus.id2doc.values())
         lignes = []
 
         for id, score in meilleurs:
