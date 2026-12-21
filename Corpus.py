@@ -218,18 +218,22 @@ class Corpus:
         return texte.strip()
 
     # Question 2.3
-    def construire_vocabulaire(self):
+    def construire_vocabulaire(self, documents=None):
         ensemble = set()
-        for doc in self.id2doc.values():
+        if documents is None:
+            documents = self.id2doc
+        for doc in documents.values():
             texte = self.nettoyer_texte(doc.texte).split()
             ensemble.update(texte)
         vocabulaire = {mot: 0 for mot in ensemble}
         return vocabulaire
 
     # Question 2.4 et 2.5
-    def calculer_frequences(self):
+    def calculer_frequences(self, documents=None):
         frequence = {}
-        for doc in self.id2doc.values():
+        if documents is None:
+            documents = self.id2doc
+        for doc in documents.values():
             texte = self.nettoyer_texte(doc.texte).split()
             mots_uniques = set(texte)
             for mot in texte:
