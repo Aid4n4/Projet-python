@@ -78,7 +78,7 @@ class Corpus:
 
     # Question 3.3
     # Sauvegarde le corpus dans un fichier CSV
-    def save(self):
+    def save(self, fichier=None):
         # On construit une liste de dictionnaires : un dictionnaire par document
         donnees = []
         for id, doc in self.id2doc.items():
@@ -100,7 +100,10 @@ class Corpus:
         # Chaque dictionnaire devient une ligne du DataFrame, chaque clef une colonne
         df = pd.DataFrame(donnees)
         # Séparateur tabulation (comme dans le script principal), sans écrire l'index de pandas
-        df.to_csv(f"data/{self.nom}.csv", sep='\t', index=False)
+        if fichier is None:
+            fichier = f"data/{self.nom}.csv"
+
+        df.to_csv(fichier, sep='\t', index=False)
 
     # Recharge un corpus depuis un fichier CSV créé par save()
     def load(self, fichier):
