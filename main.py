@@ -1,6 +1,5 @@
 import re
-from Corpus import Corpus
-from Chargement import creer_corpus
+from Chargement import creer_corpus, charger_corpus_sauvegarde
 from SearchEngine import SearchEngine
 
 def preparer_corpus():
@@ -12,9 +11,7 @@ def preparer_corpus():
         choix = input("Votre choix : ").strip()
 
         if choix == "1":
-            corpus = Corpus("corpus")
-            corpus.load("data/corpus.csv")
-            return corpus
+            return charger_corpus_sauvegarde()
 
         elif choix == "2":
             mot_clef = input("Mot-clé de collecte : ").strip()
