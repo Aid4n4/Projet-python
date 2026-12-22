@@ -192,11 +192,11 @@ df = pd.DataFrame({"id":identifiant, "texte":texte, "origine":origine})
 # Question 2.2
 # Sauvegarde en CSV avec tabulation comme séparateur (les textes contiennent des virgules)
 # index=False : on n'écrit pas l'index de pandas dans le fichier
-df.to_csv("corpus.csv", sep='\t', index=False)
+df.to_csv("data/corpus.csv", sep='\t', index=False)
 
 # Question 2.3
 # Rechargement du fichier : on vérifie que la sauvegarde est lisible
-df = pd.read_csv("corpus.csv", sep='\t')
+df = pd.read_csv("data/corpus.csv", sep='\t')
 #print(df)
 
 # PARTIE 3
@@ -272,5 +272,5 @@ corpus_test = Corpus('Corpus_test', id2aut, id2doc)
 print(corpus_test)
 corpus_test.save()
 
-corpus_test.load("Corpus_test.csv")
+corpus_test.load("data/Corpus_test.csv")
 print(corpus_test)

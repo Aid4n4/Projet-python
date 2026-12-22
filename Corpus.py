@@ -46,7 +46,7 @@ class Corpus:
         return f"Nom : {self.nom}\nNombre de documents : {self.ndoc}\nNombre d'auteurs : {self.naut}"
 
     # Question 3.3
-    # Sauvegarde le corpus dans un fichier "<nom>.csv"
+    # Sauvegarde le corpus dans un fichier csv"
     def save(self):
         # On construit une liste de dictionnaires : un dictionnaire par document
         donnees = []
@@ -69,7 +69,7 @@ class Corpus:
         # Chaque dictionnaire devient une ligne du DataFrame, chaque clef une colonne
         df = pd.DataFrame(donnees)
         # Séparateur tabulation (comme dans le script principal), sans écrire l'index de pandas
-        df.to_csv(f"{self.nom}.csv", sep='\t', index=False)
+        df.to_csv(f"data/{self.nom}.csv", sep='\t', index=False)
 
     # Recharge un corpus depuis un fichier CSV créé par save()
     def load(self, fichier):

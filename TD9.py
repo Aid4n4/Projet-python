@@ -2,7 +2,7 @@ from Corpus import Corpus
 
 corpus = Corpus("corpus")
 
-corpus.load("Corpus_test.csv")
+corpus.load("data/Corpus_test.csv")
 
 hacker_news = {}
 arxiv = {}
