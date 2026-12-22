@@ -26,6 +26,12 @@ class Document:
     def getType(self):
             return "Document"
 
+    def compter_mots(self):
+        return sum(len(phrase.split()) for phrase in self.texte.split("."))
+
+    def compter_phrases(self):
+        return sum(1 for phrase in self.texte.split(".") if phrase.strip())
+
 #doc = Document('Chat', 'Miatthew', '02/06/2005', 'URL', 'Les chats domineront le monde.') # -> Instance de test
 
 #doc.afficher()

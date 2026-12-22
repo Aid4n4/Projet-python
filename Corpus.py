@@ -45,6 +45,37 @@ class Corpus:
     def __repr__(self):
         return f"Nom : {self.nom}\nNombre de documents : {self.ndoc}\nNombre d'auteurs : {self.naut}"
 
+    def construire_dataframe(self):
+        identifiant = []
+        texte = []
+        origine = []
+
+        for id, doc in self.id2doc.items():
+            identifiant.append(id)
+            texte.append(doc.texte)
+
+            if doc.getType() == "Hacker News":
+                origine.append("hackernews")
+            elif doc.getType() == "Arxiv":
+                origine.append("arxiv")
+            else:
+                origine.append(doc.getType())
+
+        return pd.DataFrame({
+            "id": identifiant,
+            "texte": texte,
+            "origine": origine
+        })
+
+    def filtrer_documents(self, taille_min=20):
+        documents = {}
+
+        for id, doc in self.id2doc.items():
+            if len(doc.texte) >= taille_min:
+                documents[id] = doc
+
+        return documents      
+
     # Question 3.3
     # Sauvegarde le corpus dans un fichier CSV
     def save(self):
@@ -228,6 +259,4 @@ class Corpus:
             for mot in mots_uniques:
                 frequence[mot][1] += 1
         df = pd.DataFrame({"Mot":frequence.keys(), "Fréquence Mot":[valeur[0] for valeur in frequence.values()], "Fréquence Document":[valeur[1] for valeur in frequence.values()]})
-        return df
-            
-            
+        return df    
