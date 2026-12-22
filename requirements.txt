@@ -1,0 +1,8 @@
+pandas
+scipy
+xmltodict
+tqdm
+ipywidgets
+ipython
+ipykernel
+notebook

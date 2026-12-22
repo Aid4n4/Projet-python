@@ -1,2 +1,23 @@
+# Environnements virtuels Python
 .venv/
+venv/
+env/
+
+# Fichiers temporaires Python
 __pycache__/
+*.pyc
+*.pyo
+
+# Fichiers temporaires Jupyter
+.ipynb_checkpoints/
+
+# Configuration locale des éditeurs
+.vscode/
+.idea/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement
+.env
