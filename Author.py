@@ -1,3 +1,6 @@
+import pandas as pd
+from Document import ArxivDocument
+
 # PARTIE 2
 # Classe qui représente un auteur et l'ensemble de ses documents
 class Author:
@@ -33,3 +36,22 @@ class Author:
         else:
             # Cas où l'auteur n'a aucun document
             return f"Aucun document n'est écrit par cet auteur"
+
+
+def construire_auteurs(id2doc):
+    id2aut = {}
+
+    for id, document in id2doc.items():
+        auteurs = []
+        if not pd.isna(document.auteur) and document.auteur:
+            auteurs.append(document.auteur)
+        if isinstance(document, ArxivDocument):
+            auteurs.extend(document.co_auteurs)
+        for auteur in auteurs:
+            if auteur in id2aut:
+                id2aut[auteur].add(id, document)
+            else:
+                id2aut[auteur] = Author(auteur)
+                id2aut[auteur].add(id, document)
+
+    return id2aut

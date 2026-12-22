@@ -1,6 +1,6 @@
 import pandas as pd               # pour sauvegarder/charger le corpus sous forme de tableau (CSV)
 from Document import Document, HackerNewsDocument, ArxivDocument     # pour recréer des objets Document lors du chargement
-from Author import Author         # pour recréer des objets Author lors du chargement
+from Author import construire_auteurs        # pour recréer des objets Author lors du chargement
 import re
 
 # PARTIE 3
@@ -46,7 +46,7 @@ class Corpus:
         return f"Nom : {self.nom}\nNombre de documents : {self.ndoc}\nNombre d'auteurs : {self.naut}"
 
     # Question 3.3
-    # Sauvegarde le corpus dans un fichier csv"
+    # Sauvegarde le corpus dans un fichier CSV
     def save(self):
         # On construit une liste de dictionnaires : un dictionnaire par document
         donnees = []
@@ -93,24 +93,8 @@ class Corpus:
             else:
                 id2doc[id] = Document(titre, auteur, date, url, texte)
 
-        # Reconstruction du dictionnaire nom d'auteur -> Author (même logique que dans le script principal)
-        authors = {}
-
-        for id, document in id2doc.items():
-            auteurs = []
-
-            if not pd.isna(document.auteur):
-                auteurs.append(document.auteur)
-
-            if isinstance(document, ArxivDocument):
-                auteurs.extend(document.co_auteurs)
-
-            for auteur in auteurs:
-                if auteur in authors:
-                    authors[auteur].add(id, document)
-                else:
-                    authors[auteur] = Author(auteur)
-                    authors[auteur].add(id, document)
+        # Reconstruction du dictionnaire des auteurs
+        authors = construire_auteurs(id2doc)
 
         # On met à jour l'objet courant avec les données chargées
         self.id2doc = id2doc
