@@ -33,7 +33,7 @@ def charger_discours_US(fichier="data/discours_US.csv"):
 
     id2doc = {}
 
-    for index, ligne in discours.iterrows():
+    for _, ligne in discours.iterrows():
         titre = ligne["descr"]
         auteur = ligne["speaker"]
         date = ligne["date"]

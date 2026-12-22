@@ -1,8 +1,6 @@
-from Corpus import Corpus
+from Chargement import charger_corpus_sauvegarde
 
-corpus = Corpus("corpus")
-
-corpus.load("data/corpus.csv")
+corpus = charger_corpus_sauvegarde()
 
 hacker_news = {}
 arxiv = {}

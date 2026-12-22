@@ -6,7 +6,7 @@ class Document:
     # "self" désigne l'objet en cours de création
     def __init__(self, titre, auteur, date, url, texte):
         self.titre = titre      # titre du document
-        self.auteur = auteur    # auteur(s) : chaîne de caractères (plusieurs auteurs séparés par des virgules)
+        self.auteur = auteur    # auteur principal du document
         self.date = date        # date de publication (chaîne telle que renvoyée par l'API)
         self.url = url          # adresse du document en ligne
         self.texte = texte      # contenu textuel (ou titre si le document n'a pas de texte)
@@ -24,19 +24,13 @@ class Document:
         return f"Titre : {self.titre}"
 
     def getType(self):
-            return "Document"
+        return "Document"
 
     def compter_mots(self):
         return sum(len(phrase.split()) for phrase in self.texte.split("."))
 
     def compter_phrases(self):
         return sum(1 for phrase in self.texte.split(".") if phrase.strip())
-
-#doc = Document('Chat', 'Miatthew', '02/06/2005', 'URL', 'Les chats domineront le monde.') # -> Instance de test
-
-#doc.afficher()
-
-#print(doc)
 
 # TD 5 : PARTIE 1
 # Question 1.1
