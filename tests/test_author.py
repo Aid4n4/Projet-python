@@ -1,7 +1,10 @@
 from Author import Author, construire_auteurs
 from Document import Document, ArxivDocument
 
+# TD4 — Partie 2 : vérifier le fonctionnement de la classe Author.
 def test_author():
+
+    # Test 1 — Vérifier qu'un auteur est créé avec son nom et une production vide.
     auteur = Author("Alice")
 
     assert auteur.name == "Alice"
@@ -10,6 +13,7 @@ def test_author():
 
     print("Test 1 réussi : création d'un auteur")
 
+    # Test 2 — Ajouter deux documents et vérifier les compteurs ainsi que les objets associés aux identifiants.
     doc1 = Document(
         "Document 1", "Alice", "2026-01-01",
         "", "Bonjour"
@@ -30,12 +34,14 @@ def test_author():
 
     print("Test 2 réussi : ajout de documents")
 
+    # Test 3 — Vérifier la moyenne entière des longueurs : (7 + 6) // 2 = 6 caractères.
     assert auteur.taille_moyenne_doc() == (
         "Taille moyenne des documents : 6 caractères"
     )
 
     print("Test 3 réussi : taille moyenne des documents")
 
+    # Test 4 — Vérifier le message retourné lorsqu'un auteur ne possède aucun document.
     auteur_vide = Author("Bob")
 
     assert auteur_vide.taille_moyenne_doc() == (
@@ -44,13 +50,17 @@ def test_author():
 
     print("Test 4 réussi : auteur sans document")
 
+    # Test 5 — Vérifier que la représentation textuelle contient le nom de l'auteur et les titres de ses documents.
     assert "Alice" in str(auteur)
     assert "Document 1" in str(auteur)
     assert "Document 2" in str(auteur)
 
     print("Test 5 réussi : représentation de l'auteur")
 
+# Vérifier la construction du dictionnaire des auteurs à partir des documents du corpus.
 def test_construire_auteurs():
+
+    # Test 6 — Créer des documents avec des auteurs principaux et des coauteurs.
     doc1 = Document(
         "Document 1", "Alice", "2026-01-01",
         "", "Bonjour"
@@ -74,19 +84,23 @@ def test_construire_auteurs():
 
     auteurs = construire_auteurs(id2doc)
 
+    # Vérifier que le dictionnaire contient exactement les trois auteurs attendus.
     assert len(auteurs) == 3
     assert set(auteurs) == {"Alice", "Bob", "Julie"}
 
+    # Vérifier le nombre de productions de chaque auteur, en incluant les coauteurs.
     assert auteurs["Alice"].ndoc == 2
     assert auteurs["Bob"].ndoc == 2
     assert auteurs["Julie"].ndoc == 1
 
+    # Vérifier que chaque auteur est associé aux identifiants corrects des documents.
     assert set(auteurs["Alice"].production) == {1, 2}
     assert set(auteurs["Bob"].production) == {2, 3}
     assert set(auteurs["Julie"].production) == {2}
 
     print("Test 6 réussi : construction des auteurs et coauteurs")
 
+    # Test 7 — Vérifier qu'un document sans auteur ne crée pas d'entrée dans le dictionnaire.
     doc4 = Document(
         "Document sans auteur", None,
         "2026-01-04", "", "Test"
@@ -98,6 +112,7 @@ def test_construire_auteurs():
 
     print("Test 7 réussi : document sans auteur")
 
+# Exécuter les deux fonctions de test uniquement lorsque le module est lancé directement.
 if __name__ == "__main__":
     test_author()
     test_construire_auteurs()

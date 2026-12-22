@@ -4,7 +4,10 @@ from Document import Document, HackerNewsDocument, ArxivDocument
 from Chargement import construire_corpus
 from SearchEngine import SearchEngine
 
+# TD7 et TD8 — Vérifier les calculs du moteur de recherche ainsi que les filtres et le tri.
 def test_search_engine():
+
+    # Créer trois documents fictifs avec des textes courts et des formats de dates différents.
     doc1 = HackerNewsDocument(
         "Article 1", "Alice", "August 9, 2016",
         "", "Cats cats dogs.",
@@ -22,6 +25,7 @@ def test_search_engine():
         "", "Birds fly."
     )
 
+    # Les identifiants 10, 20 et 30 permettent de vérifier que le moteur ne les confond pas avec les indices des lignes.
     corpus = construire_corpus("Test moteur", {
         10: doc1,
         20: doc2,
@@ -30,7 +34,7 @@ def test_search_engine():
 
     moteur = SearchEngine(corpus)
 
-    # Construction du vocabulaire
+    # Test 1 — Vérifier que le vocabulaire contient exactement les cinq mots distincts attendus.
     assert len(moteur.vocab) == 5
 
     assert set(moteur.vocab) == {
@@ -39,7 +43,7 @@ def test_search_engine():
 
     print("Test 1 réussi : construction du vocabulaire")
 
-    # Calcul des fréquences
+    # Test 2 — Vérifier les fréquences totales et documentaires de cats et dogs.
     assert moteur.vocab["cats"]["fm"] == 3
     assert moteur.vocab["cats"]["fd"] == 2
 
@@ -48,10 +52,11 @@ def test_search_engine():
 
     print("Test 2 réussi : calcul des fréquences")
 
-    # Matrice TF
+    # Test 3 — Vérifier les dimensions de la matrice TF et le nombre total de mots du corpus.
     assert moteur.mat_TF.shape == (3, 5)
     assert moteur.mat_TF.sum() == 8
 
+    # Vérifier la colonne de cats : deux occurrences dans le premier document, une dans le deuxième et aucune dans le troisième.
     id_cats = moteur.vocab["cats"]["id"]
 
     assert list(
@@ -60,11 +65,14 @@ def test_search_engine():
 
     print("Test 3 réussi : matrice TF")
 
-    # Matrice TF-IDF
+    # Test 4 — Vérifier les dimensions et la pondération de la matrice TF-IDF.
     assert moteur.mat_TFxIDF.shape == (3, 5)
 
+    # cats apparaît dans deux des trois documents : son IDF vaut log(3/2).
+    # La valeur attendue est le produit de cet IDF par la fréquence du mot dans chaque document.
     idf_cats = math.log(3 / 2)
 
+    # math.isclose permet de comparer les valeurs flottantes sans exiger une égalité numérique exacte.
     assert math.isclose(
         moteur.mat_TFxIDF[0, id_cats],
         2 * idf_cats
@@ -77,7 +85,7 @@ def test_search_engine():
 
     print("Test 4 réussi : matrice TF-IDF")
 
-    # Normes précalculées
+    # Test 5 — Vérifier que chaque norme précalculée correspond à la racine carrée de la somme des coefficients TF-IDF au carré.
     assert len(moteur.normes_docs) == 3
 
     for i in range(corpus.ndoc):
@@ -93,7 +101,7 @@ def test_search_engine():
 
     print("Test 5 réussi : normes des documents")
 
-    # Vectorisation
+    # Test 6 — Vérifier la taille du vecteur, l'insensibilité à la casse et l'exclusion des mots inconnus.
     vecteur = moteur.vecteur("cats CATs inexistant")
 
     assert len(vecteur) == len(moteur.vocab)
@@ -102,7 +110,7 @@ def test_search_engine():
 
     print("Test 6 réussi : vectorisation")
 
-    # Recherche par pertinence
+    # Test 7 — Vérifier que les résultats contenant cats sont classés par score décroissant.
     resultats = moteur.search("cats", 5)
 
     assert len(resultats) == 2
@@ -111,16 +119,18 @@ def test_search_engine():
         "Article 1", "Article 2"
     ]
 
+    # Vérifier que les scores sont positifs et ne dépassent pas 1, avec une faible tolérance numérique.
     assert all(
         0 < score <= 1 + 1e-9
         for score in resultats["Score"]
     )
 
+    # Vérifier que le nombre de résultats est limité par la valeur demandée.
     assert len(moteur.search("cats", 1)) == 1
 
     print("Test 7 réussi : recherche par pertinence")
 
-    # Filtrage par auteur
+    # Test 8 — Vérifier le filtrage par auteur avec et sans mot-clé.
     resultats = moteur.search(
         "cats", 5, auteur="Alice"
     )
@@ -133,11 +143,13 @@ def test_search_engine():
     )
 
     assert len(resultats) == 1
+
+    # Une recherche sans mot-clé ne doit pas produire de score de pertinence.
     assert resultats["Score"].isna().all()
 
     print("Test 8 réussi : filtrage par auteur")
 
-    # Recherche par coauteur
+    # Test 9 — Vérifier qu'un article peut être retrouvé par le nom d'un coauteur, avec ou sans mot-clé.
     resultats = moteur.search(
         "", 5, auteur="Julie"
     )
@@ -154,7 +166,7 @@ def test_search_engine():
 
     print("Test 9 réussi : filtrage par coauteur")
 
-    # Conversion des différents formats de date
+    # Test 10 — Vérifier que les dates rédigées en anglais, ISO avec heure et ISO simple sont converties correctement.
     assert moteur.dates_docs == [
         date(2016, 8, 9),
         date(2015, 6, 13),
@@ -163,7 +175,7 @@ def test_search_engine():
 
     print("Test 10 réussi : conversion des dates")
 
-    # Filtrage par date sans mot-clé
+    # Test 11 — Vérifier que le filtrage par date sans mot-clé retourne les deux articles de 2016 par ordre chronologique.
     resultats = moteur.search(
         "", 5,
         date_debut=date(2016, 1, 1),
@@ -178,7 +190,7 @@ def test_search_engine():
 
     print("Test 11 réussi : filtrage par date")
 
-    # Tri chronologique avec mot-clé
+    # Test 12 — Vérifier que le tri par date croissante remplace le classement par pertinence lorsqu'il est demandé.
     resultats = moteur.search(
         "cats", 5, tri_date=True
     )
@@ -189,7 +201,7 @@ def test_search_engine():
 
     print("Test 12 réussi : tri chronologique")
 
-    # Combinaison des filtres
+    # Test 13 — Vérifier qu'un document satisfait simultanément le mot-clé, le filtre d'auteur et les bornes de dates.
     resultats = moteur.search(
         "cats", 5,
         auteur="Julie",
@@ -202,7 +214,7 @@ def test_search_engine():
 
     print("Test 13 réussi : combinaison des filtres")
 
-    # Requêtes sans résultat
+    # Test 14 — Vérifier les tableaux vides pour un mot inconnu, une requête vide sans filtre et un auteur inconnu.
     assert moteur.search("inexistant", 5).empty
     assert moteur.search("", 5).empty
 
@@ -212,7 +224,7 @@ def test_search_engine():
 
     print("Test 14 réussi : requêtes sans résultat")
 
-    # Nombre de résultats invalide
+    # Test 15 — Vérifier que les limites nulles ou négatives provoquent une ValueError.
     for n in [0, -5]:
         try:
             moteur.search("cats", n)
@@ -225,7 +237,7 @@ def test_search_engine():
 
     print("Test 15 réussi : nombre de résultats invalide")
 
-    # Intervalle de dates invalide
+    # Test 16 — Vérifier qu'une date de début postérieure à la date de fin provoque une ValueError.
     try:
         moteur.search(
             "cats", 5,
@@ -241,6 +253,7 @@ def test_search_engine():
 
     print("Test 16 réussi : intervalle de dates invalide")
 
+# Exécuter les tests uniquement lorsque le module est lancé directement.
 if __name__ == "__main__":
     test_search_engine()
 
