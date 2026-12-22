@@ -2,6 +2,8 @@ from tempfile import TemporaryDirectory
 from Corpus import Corpus
 from Document import Document, HackerNewsDocument, ArxivDocument
 from Chargement import construire_corpus
+from io import StringIO
+from contextlib import redirect_stdout
 
 def test_corpus():
     doc1 = HackerNewsDocument(
@@ -156,7 +158,46 @@ def test_corpus():
 
     print("Test 11 réussi : sauvegarde et chargement")
 
+def test_tri_dates():
+    documents = {
+        1: Document(
+            "Récent", "Alice", "August 9, 2016",
+            "", "Texte"
+        ),
+        2: Document(
+            "Ancien", "Bob", "June 13, 2015",
+            "", "Texte"
+        ),
+        3: Document(
+            "Intermédiaire", "Julie", "2016-01-01",
+            "", "Texte"
+        ),
+        4: Document(
+            "Date inconnue", "Emma", "",
+            "", "Texte"
+        )
+    }
+
+    corpus = construire_corpus("Test dates", documents)
+
+    sortie = StringIO()
+
+    with redirect_stdout(sortie):
+        corpus.afficher_par_date(4)
+
+    lignes = sortie.getvalue().splitlines()
+
+    assert lignes == [
+        "1 - [Document] Titre : Ancien",
+        "2 - [Document] Titre : Intermédiaire",
+        "3 - [Document] Titre : Récent",
+        "4 - [Document] Titre : Date inconnue"
+    ]
+
+    print("Test 12 réussi : tri chronologique")
+    
 if __name__ == "__main__":
     test_corpus()
+    test_tri_dates()
 
     print("\nTous les tests du corpus sont réussis.")

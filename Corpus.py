@@ -26,12 +26,34 @@ class Corpus:
     # Question 3.2
     # Affiche les ndoc premiers documents triés par date croissante
     def afficher_par_date(self, ndoc):
-        # sorted() trie la liste des Document ; key indique sur quoi trier (ici l'attribut date)
-        # Les dates sont au format ISO (AAAA-MM-JJ...), donc l'ordre alphabétique = l'ordre chronologique
-        documents = sorted(self.id2doc.values(), key=lambda doc: doc.date)
-        # [:ndoc] ne garde que les ndoc premiers ; enumerate donne le numéro d'affichage
+    # Conversion des dates, une seule fois par date distincte
+        dates_converties = {}
+
+        def cle_date(doc):
+            if doc.date not in dates_converties:
+                date_doc = pd.to_datetime(
+                    doc.date,
+                    errors="coerce",
+                    utc=True
+                )
+
+                if pd.isna(date_doc):
+                    dates_converties[doc.date] = None
+                else:
+                    dates_converties[doc.date] = date_doc
+
+            date_doc = dates_converties[doc.date]
+
+            # Les dates invalides sont placées à la fin
+            return date_doc is None, date_doc
+
+        # Tri selon les dates converties plutôt que leur texte
+        documents = sorted(
+            self.id2doc.values(),
+            key=cle_date
+        )
+
         for i, doc in enumerate(documents[:ndoc]):
-            # f"{doc}" appelle la méthode __str__ de Document (affiche le titre)
             print(f"{i+1} - [{doc.getType()}] {doc}")
 
     # Même principe, mais trié par ordre alphabétique des titres
