@@ -11,6 +11,7 @@ class SearchEngine:
         self.calculer_frequences()
         self.mat_TFxIDF = self.construire_mat_TFxIDF()
         self.normes_docs = self.calculer_normes()
+        self.dates_docs = self.preparer_dates()
 
     # TD7
     # PARTIE 1
@@ -75,7 +76,8 @@ class SearchEngine:
         normes = [math.sqrt(somme) for somme in sommes]
         return normes
 
-    def search(self, mots_clefs, n, auteur=None, date_debut=None, date_fin=None):
+    def search(self, mots_clefs, n, auteur=None, date_debut=None, date_fin=None, tri_date=False):
+
         if n <= 0:
             raise ValueError("Le nombre de documents doit être strictement positif.")
 
@@ -84,53 +86,111 @@ class SearchEngine:
 
         colonnes = ["Score", "Titre", "Auteur", "Date", "URL", "Texte"]
 
-        requete = self.vecteur(mots_clefs)
-        norme_requete = math.sqrt(sum(v * v for v in requete))
+        requete_vide = not mots_clefs.strip()
 
-        if norme_requete == 0:
-            return pd.DataFrame(columns=colonnes)
+        if requete_vide:
+            if auteur is None and date_debut is None and date_fin is None:
+                return pd.DataFrame(columns=colonnes)
 
-        produit_scalaire = self.mat_TFxIDF.dot(requete)
+        else:
+            requete = self.vecteur(mots_clefs)
+            norme_requete = math.sqrt(sum(v * v for v in requete))
 
-        documents = list(self.corpus.id2doc.values())
+            if norme_requete == 0:
+                return pd.DataFrame(columns=colonnes)
+
+            produit_scalaire = self.mat_TFxIDF.dot(requete)
+
+        documents = list(self.corpus.id2doc.items())
+
+        if auteur is not None:
+            if auteur not in self.corpus.authors:
+                return pd.DataFrame(columns=colonnes)
+
+            productions = self.corpus.authors[auteur].production
+        
         scores = {}
+        dates = {}
 
         for i in range(self.corpus.ndoc):
-            doc = documents[i]
-            norme_doc = self.normes_docs[i]
+            id_doc, doc = documents[i]
 
-            # Ignorer les documents non pertinents
-            if norme_doc <= 0 or produit_scalaire[i] <= 0:
-                continue
+            # Recherche par similarité si la requête contient des mots-clés
+            if not requete_vide:
+                norme_doc = self.normes_docs[i]
+
+                if norme_doc <= 0 or produit_scalaire[i] <= 0:
+                    continue
 
             # Filtre par auteur
-            if auteur is not None and doc.auteur != auteur:
+            if auteur is not None and id_doc not in productions:
                 continue
 
-            # Filtres par date
-            if date_debut is not None or date_fin is not None:
-                date_doc = pd.to_datetime(doc.date, errors="coerce")
+            # Filtres et tri par date
+            if date_debut is not None or date_fin is not None or tri_date or requete_vide:
+                date_doc = self.dates_docs[i]
 
-                if pd.isna(date_doc):
-                    continue
+                if date_doc is None:
+                    if date_debut is not None or date_fin is not None:
+                        continue
 
-                date_doc = date_doc.date()
+                else:
+                    if date_debut is not None and date_doc < date_debut:
+                        continue
 
-                if date_debut is not None and date_doc < date_debut:
-                    continue
+                    if date_fin is not None and date_doc > date_fin:
+                        continue
 
-                if date_fin is not None and date_doc > date_fin:
-                    continue
+                dates[i] = date_doc
 
             # Calcul du score
-            scores[i] = produit_scalaire[i] / (norme_doc * norme_requete)
+            if requete_vide:
+                scores[i] = None
+            else:
+                scores[i] = produit_scalaire[i] / (norme_doc * norme_requete)
 
-        meilleurs = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:n]
+        # Classement des documents
+        if tri_date or requete_vide:
+            meilleurs = sorted(
+                scores.items(),
+                key=lambda x: (dates[x[0]] is None, dates[x[0]])
+            )[:n]
+        else:
+            meilleurs = sorted(
+                scores.items(),
+                key=lambda x: x[1],
+                reverse=True
+            )[:n]
 
         lignes = []
 
         for id, score in meilleurs:
-            doc = documents[id]
-            lignes.append({"Score": score, "Titre": doc.titre, "Auteur": doc.auteur, "Date": doc.date, "URL": doc.url, "Texte": doc.texte})
+            _, doc = documents[id]
+
+            lignes.append({
+                "Score": score,
+                "Titre": doc.titre,
+                "Auteur": doc.auteur,
+                "Date": doc.date,
+                "URL": doc.url,
+                "Texte": doc.texte
+            })
 
         return pd.DataFrame(lignes, columns=colonnes)
+
+    def preparer_dates(self):
+        dates_converties = {}
+        dates_docs = []
+
+        for doc in self.corpus.id2doc.values():
+            if doc.date not in dates_converties:
+                date = pd.to_datetime(doc.date, errors="coerce")
+
+                if pd.isna(date):
+                    dates_converties[doc.date] = None
+                else:
+                    dates_converties[doc.date] = date.date()
+
+            dates_docs.append(dates_converties[doc.date])
+
+        return dates_docs
